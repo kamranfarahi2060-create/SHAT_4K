@@ -3,10 +3,10 @@ const express = require('express');
 
 const token = process.env.TELEGRAM_TOKEN;
 const groqKey = process.env.GROQ_API_KEY;
-const channelUsername = '@KINGFARAHI_4K';
+const botPassword = 'SHAT'; // رمز عبور ربات (هر رمزی خواستی اینجا بنویس)
+
 const slash = String.fromCharCode(47);
 const colon = String.fromCharCode(58);
-const channelLink = 'https' + colon + slash + slash + 't.me' + slash + 'KINGFARAHI_4K';
 
 const bot = new TelegramBot(token, { polling: true });
 
@@ -22,15 +22,7 @@ const systemPrompt = `تو یک هوش مصنوعی پیشرفته و همه‌�
 - کاربر به هر زبانی (فارسی، پشتو یا انگلیسی) پیام داد، دقیقاً به همان زبان پاسخ بده.`;
 
 const userChats = {};
-
-async function isUserMember(userId) {
-  try {
-    const member = await bot.getChatMember(channelUsername, userId);
-    return ['creator', 'administrator', 'member'].includes(member.status);
-  } catch (error) {
-    return false;
-  }
-}
+const unlockedUsers = new Set(); // لیست کاربرانی که رمز را درست زده‌اند
 
 bot.on('message', async (msg) => {
   const chatId = msg.chat.id;
@@ -39,19 +31,15 @@ bot.on('message', async (msg) => {
 
   if (!text) return;
 
-  const joined = await isUserMember(userId);
-  if (!joined) {
-    return bot.sendMessage(
-      chatId,
-      `⚠️ کاربر گرامی، برای استفاده از ربات ابتدا عضو کانال ما شوید و سپس دوباره پیام بدهید:\n\n🔗 @KINGFARAHI_4K\n\n⚠️ ګرانه کارونکیه، د روباټ څخه د ګټې اخیستنې لپاره لومړی زموږ په کانال کې ګډون وکړئ او بیا پیغام ولیږئ:\n🔗 @KINGFARAHI_4K`,
-      {
-        reply_markup: {
-          inline_keyboard: [
-            [{ text: '📢 عضویت در کانال / په کانال کې ګډون', url: channelLink }]
-          ]
-        }
-      }
-    );
+  // بررسی قفل رمز عبور
+  if (!unlockedUsers.has(userId)) {
+    if (text.trim() === botPassword) {
+      unlockedUsers.add(userId);
+      userChats[chatId] = [{ role: 'system', content: systemPrompt }];
+      return bot.sendMessage(chatId, `✅ رمز عبور تایید شد! خوش آمدید.\nحالا هر سوالی داری به فارسی یا پشتو بپرس 👑\n\n✅ پټنوم تایید شو! ښه راغلاست.\nاوس هره پوښتنه چې لرې په پښتو یا فارسي یې وکړه 👑`);
+    } else {
+      return bot.sendMessage(chatId, `🔒 این ربات قفل است! لطفاً برای استفاده، رمز عبور را وارد کنید:\n\n🔒 دا روباټ قلف دی! مهرباني وکړئ د کارولو لپاره پټنوم ولیکئ:`);
+    }
   }
 
   if (text === '/start') {
