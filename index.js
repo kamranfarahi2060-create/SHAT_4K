@@ -1,5 +1,6 @@
 const TelegramBot = require('node-telegram-bot-api');
 const express = require('express');
+const fs = require('fs');
 
 const token = process.env.TELEGRAM_TOKEN;
 const groqKey = process.env.GROQ_API_KEY;
@@ -10,6 +11,25 @@ const slash = String.fromCharCode(47);
 const colon = String.fromCharCode(58);
 
 const bot = new TelegramBot(token, { polling: true });
+
+// مدیریت ذخیره و بارگذاری لیست کاربران
+const usersFile = './users.json';
+let usersSet = new Set();
+if (fs.existsSync(usersFile)) {
+  try {
+    const saved = JSON.parse(fs.readFileSync(usersFile, 'utf8'));
+    usersSet = new Set(saved);
+  } catch (e) {
+    console.error('خطا در خواندن فایل کاربران:', e);
+  }
+}
+
+function addUser(userId) {
+  if (!usersSet.has(userId)) {
+    usersSet.add(userId);
+    fs.writeFileSync(usersFile, JSON.stringify([...usersSet]));
+  }
+}
 
 function getSystemPrompt() {
   const now = new Date().toLocaleString('fa-AF', { timeZone: 'Asia/Kabul' });
@@ -89,6 +109,7 @@ async function translateToEnglish(promptText) {
 bot.on('callback_query', async (query) => {
   const chatId = query.message.chat.id;
   const userId = query.from.id;
+  addUser(userId);
 
   if (query.data === 'check_join') {
     const isJoined = await checkMember(userId);
@@ -111,7 +132,14 @@ bot.on('message', async (msg) => {
   const userId = msg.from.id;
   const text = msg.text;
 
+  addUser(userId);
+
   if (!text) return;
+
+  // دستور مخفی برای دیدن آمار کاربران
+  if (text === '/amar_shat') {
+    return bot.sendMessage(chatId, `📊 **آمار کاربران ربات شات فراهی جانان:**\n\n👥 تعداد کل کاربران: **${usersSet.size}** نفر`, { parse_mode: 'Markdown' });
+  }
 
   const isJoined = await checkMember(userId);
   if (!isJoined) {
