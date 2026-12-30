@@ -4,7 +4,7 @@ const fs = require('fs');
 
 const token = process.env.TELEGRAM_TOKEN;
 const groqKey = process.env.GROQ_API_KEY;
-const ADMIN_ID = Number(process.env.ADMIN_ID);
+const ADMIN_ID = 8557649025;
 
 const channelId = -1004418902365;
 const channelUsername = 'KINGFARAHI_4K';
