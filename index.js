@@ -3,8 +3,8 @@ const express = require('express');
 
 const token = process.env.TELEGRAM_TOKEN;
 const groqKey = process.env.GROQ_API_KEY;
-const channelId = -1004418902365; // آیدی عددی دقیق کانال شما
-const channelUsername = 'KINGFARAHI_4K'; // یوزرنیم کانال برای دکمه عضویت
+const channelId = -1004418902365;
+const channelUsername = 'KINGFARAHI_4K';
 
 const slash = String.fromCharCode(47);
 const colon = String.fromCharCode(58);
@@ -25,7 +25,7 @@ function getSystemPrompt() {
 
 ۲. توانایی‌ها و لحن پاسخگویی (دقیقاً مثل ChatGPT):
 - لحن تو باید کاملاً شبیه ChatGPT باشد: رسمی، مودب، بی‌طرف، دقیق، منطقی و منظم.
-- تو به جستجوی زنده اینترنت دسترسی داری. اگر کاربر درباره آب‌وهوا، اخبار روز، قیمت‌ها یا اطلاعات لحظه‌ای پرسید، در اینترنت جستجو کن و جواب دقیق و به‌روز بده.
+- تو به ابزار جستجوی زنده اینترنت دسترسی داری. اگر کاربر درباره آب‌وهوا، اخبار روز، قیمت‌ها یا اطلاعات لحظه‌ای پرسید، در اینترنت جستجو کن و جواب دقیق و به‌روز بده.
 - به هر نوع سوالی در هر زمینه‌ای (برنامه‌نویسی، ریاضی، ترجمه، مقاله، مشاوره و...) با بالاترین دقت و دسته‌بندی منظم پاسخ بده.
 - تمام پاسخ‌های معمولی را با فونت کاملاً ساده و استاندارد بنویس تا خواندن آن راحت باشد (از حروف کشیده استفاده نکن، مگر اینکه کاربر خودش بخواهد اسمی را فونت‌دار کنی).
 - کاربر به هر زبانی (فارسی، پشتو یا انگلیسی) پیام داد، دقیقاً به همان زبان جواب بده.`;
@@ -71,7 +71,7 @@ async function translateToEnglish(promptText) {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        model: 'llama-3.1-8b-instant',
+        model: 'openai/gpt-oss-20b',
         messages: [
           { role: 'system', content: 'Translate the following image description into a detailed, high-quality English prompt for an AI image generator. Output ONLY the English prompt, nothing else.' },
           { role: 'user', content: promptText }
@@ -178,8 +178,10 @@ bot.on('message', async (msg) => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        model: 'compound-beta',
+        model: 'openai/gpt-oss-120b',
         messages: userChats[chatId],
+        tools: [{ type: 'browser_search' }],
+        reasoning_effort: 'low',
         temperature: 0.7
       })
     });
